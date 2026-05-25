@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MD2 Pineapple Growth Rate & Derivative Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- MathJax for rendering LaTeX -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- FontAwesome for agriculture icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+    <!-- Header -->
+    <header class="bg-emerald-800 text-white shadow-md border-b-4 border-amber-500 py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-amber-500 text-emerald-900 rounded-lg shadow-inner">
+                    <i class="fa-solid fa-seedling text-2xl animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-tight">MD2 Pineapple Growth Dynamics</h1>
+                    <p class="text-xs text-emerald-100 font-light">SFP: Agro Product Technology — Interactive Calculus Tool</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-emerald-900 px-4 py-2 rounded-lg border border-emerald-700 text-xs text-slate-200">
+                <i class="fa-solid fa-map-marker-alt text-amber-500"></i>
+                <span>Johor Peat Soil Agronomic Model (MARDI Pontian Context)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto p-4 md:p-6 lg:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Panel: Problem Context & Formulas -->
+            <section class="lg:col-span-5 flex flex-col gap-6">
+                
+                <!-- Bioscience Context -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-graduation-cap text-emerald-600"></i>
+                        Bioscience Background & Industry Problem
+                    </h2>
+                    <div class="text-sm text-slate-600 space-y-3 mt-4 leading-relaxed">
+                        <p>
+                            In Malaysia's agro-product industry, the <strong>MD2 Pineapple</strong> (<em>Ananas comosus</em> var. MD2) is a highly lucrative crop promoted by the <strong>Malaysian Pineapple Industry Board (MPIB)</strong>. Characterized by its brilliant gold color, low acidity, and extreme sweetness, optimizing its growth profile is crucial for export-grade yields.
+                        </p>
+                        <p>
+                            A key bottleneck in pineapple production on <strong>tropical peat soils</strong> (such as in Pontian, Johor) is nutrient leaching. To optimize foliar fertilization (K and N inputs), agro-technologists must precisely understand the crop's <strong>Instantaneous Growth Rate</strong>. 
+                        </p>
+                        <p>
+                            By modeling the weight accumulation of the fruit bunch over time, we use the <strong>First Derivative \(f'(t)\)</strong> of a Logistic growth curve to identify the <em>Inflection Point</em>. This point marks the exact moment of maximum nutrient absorption, guiding growers on when fertilizer inputs yield the greatest metabolic return.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-emerald-700 bg-emerald-50/50 p-2.5 rounded-lg">
+                        <span class="font-medium"><i class="fa-solid fa-book"></i> Primary Data Source:</span>
+                        <a href="https://ijafp.org/wp-content/uploads/2020/11/KLIAFP10_036.pdf" target="_blank" class="underline hover:text-amber-600 transition-colors">
+                            MARDI Pontian Peat Soil Study (IJAFP)
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Mathematical Formulas Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-calculator text-emerald-600"></i>
+                        Applied Derivative Calculus
+                    </h2>
+                    
+                    <!-- Dynamic Equations rendered by MathJax -->
+                    <div class="mt-4 space-y-4">
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-1">Growth Curve Model, \(f(t)\)</span>
+                            <div class="bg-slate-50 p-3 rounded-lg overflow-x-auto text-center border border-slate-100">
+                                <div id="formula-fx" class="text-emerald-900 text-sm md:text-base">
+                                    $$f(t) = \frac{L}{1 + e^{-k(t - t_0)}}$$
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-1">Instantaneous Growth Rate (First Derivative), \(f'(t)\)</span>
+                            <div class="bg-slate-50 p-3 rounded-lg overflow-x-auto text-center border border-slate-100">
+                                <div id="formula-dfx" class="text-amber-900 text-sm md:text-base">
+                                    $$f'(t) = \frac{L \cdot k \cdot e^{-k(t - t_0)}}{(1 + e^{-k(t - t_0)})^2}$$
+                                </div>
+                            </div>
+                            <div class="text-[11px] text-slate-500 italic mt-1.5 text-center">
+                                Biological Equivalence: \(f'(t) = k \cdot f(t) \cdot \left(1 - \frac{f(t)}{L}\right)\)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parameter Definitions -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-emerald-50/30 p-2 rounded border border-emerald-100/50">
+                            <span class="font-bold text-emerald-800">\(t\)</span>: Time (Weeks post-flower induction)
+                        </div>
+                        <div class="bg-emerald-50/30 p-2 rounded border border-emerald-100/50">
+                            <span class="font-bold text-emerald-800">\(L\)</span>: Max asymptotic fruit weight (g)
+                        </div>
+                        <div class="bg-emerald-50/30 p-2 rounded border border-emerald-100/50">
+                            <span class="font-bold text-emerald-800">\(k\)</span>: Growth rate parameter (weeks\(^{-1}\))
+                        </div>
+                        <div class="bg-emerald-50/30 p-2 rounded border border-emerald-100/50">
+                            <span class="font-bold text-emerald-800">\(t_0\)</span>: Weeks to reach inflection point
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Parameter Controls -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-emerald-600"></i>
+                        Adjust Agronomic Parameters
+                    </h2>
+                    
+                    <div class="mt-4 space-y-4 text-sm">
+                        <!-- Slider L -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label for="param-L" class="font-semibold text-slate-700">Max Weight Capacity (\(L\)):</label>
+                                <span class="text-emerald-700 font-bold" id="val-L">1600 g</span>
+                            </div>
+                            <input id="param-L" type="range" min="1000" max="2200" step="50" value="1600" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                            <p class="text-[11px] text-slate-500 mt-0.5">Grade A export standard is >1.7kg; Grade B is 1.3kg to 1.6kg.</p>
+                        </div>
+
+                        <!-- Slider k -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label for="param-k" class="font-semibold text-slate-700">Growth Constant (\(k\)):</label>
+                                <span class="text-emerald-700 font-bold" id="val-k">0.40</span>
+                            </div>
+                            <input id="param-k" type="range" min="0.2" max="0.8" step="0.05" value="0.40" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                            <p class="text-[11px] text-slate-500 mt-0.5">Represents plant nitrogen/potassium assimilation efficiency.</p>
+                        </div>
+
+                        <!-- Slider t0 -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label for="param-t0" class="font-semibold text-slate-700">Inflection Week (\(t_0\)):</label>
+                                <span class="text-emerald-700 font-bold" id="val-t0">12.0 Weeks</span>
+                            </div>
+                            <input id="param-t0" type="range" min="8" max="15" step="0.5" value="12" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                            <p class="text-[11px] text-slate-500 mt-0.5">Peak development week (midpoint of fruit maturity process).</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Right Panel: Chart & Analysis Dashboard -->
+            <section class="lg:col-span-7 flex flex-col gap-6">
+                
+                <!-- Interactive Graph Container -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-line text-emerald-600"></i>
+                                    MD2 Growth & Derivative Curve Model
+                                </h2>
+                                <p class="text-xs text-slate-500">Click anywhere inside the chart canvas to calculate the instantaneous rate at that week.</p>
+                            </div>
+                            <div class="flex gap-3 text-xs">
+                                <span class="flex items-center gap-1.5 font-medium text-emerald-600">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Weight \(f(t)\)
+                                </span>
+                                <span class="flex items-center gap-1.5 font-medium text-amber-600">
+                                    <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Rate \(f'(t)\)
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Chart Canvas -->
+                        <div class="relative w-full h-[320px] md:h-[400px] mt-6">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Panel (Dynamically Updates on Click) -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl shadow-lg p-6 relative overflow-hidden">
+                    <!-- Background aesthetic overlay -->
+                    <div class="absolute -right-8 -bottom-8 text-slate-700/20 text-9xl font-bold select-none pointer-events-none">
+                        dy/dt
+                    </div>
+
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="px-3 py-1 bg-amber-500 text-slate-950 font-bold text-xs rounded-full uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-info"></i> Interactive Analytics
+                            </span>
+                            <span class="text-xs text-slate-400">Selected Point Context</span>
+                        </div>
+
+                        <!-- Interactive Stats Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <div class="text-xs text-slate-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-calendar-days text-amber-500"></i> Time Post-Induction (\(t\))
+                                </div>
+                                <div class="text-2xl font-black text-white mt-1" id="stat-time">12.0 <span class="text-xs font-normal text-slate-400">Weeks</span></div>
+                            </div>
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <div class="text-xs text-slate-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-weight-hanging text-emerald-400"></i> Fruit Mass (\(f(t)\))
+                                </div>
+                                <div class="text-2xl font-black text-emerald-400 mt-1" id="stat-weight">800.0 <span class="text-xs font-normal text-slate-400">g</span></div>
+                            </div>
+                            <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                                <div class="text-xs text-slate-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-gauge-high text-amber-400"></i> Instantaneous Rate (\(f'(t)\))
+                                </div>
+                                <div class="text-2xl font-black text-amber-400 mt-1" id="stat-rate">160.0 <span class="text-xs font-normal text-slate-400">g/wk</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Layman Explainer Section -->
+                        <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700/50">
+                            <h3 class="text-sm font-bold text-slate-200 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-user-tie text-amber-400"></i>
+                                Agro-Product Analyst Interpretation
+                            </h3>
+                            <p class="text-xs md:text-sm text-slate-300 leading-relaxed font-light" id="layman-explanation">
+                                At Week 12.0, the growth rate reaches its peak. This is the <strong>Inflection Point</strong> where cell expansion in the pineapple's flesh is at its ultimate speed. Nitrogen & heavy Potassium application must be finalized to sustain maximum fruit sizing.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Field Grading Reference -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-table text-emerald-600"></i>
+                        MPIB MD2 Pineapple Weight Reference (Fresh Market)
+                    </h3>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div id="grade-a-card" class="p-3 rounded-xl border border-slate-100 transition-all duration-300">
+                            <div class="text-xs font-bold text-slate-500">Grade A</div>
+                            <div class="text-sm font-extrabold text-emerald-800 mt-1">> 1.70 kg</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Premium Export</div>
+                        </div>
+                        <div id="grade-b-card" class="p-3 rounded-xl border border-slate-100 transition-all duration-300">
+                            <div class="text-xs font-bold text-slate-500">Grade B</div>
+                            <div class="text-sm font-extrabold text-slate-800 mt-1">1.30 kg - 1.60 kg</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Super Fresh</div>
+                        </div>
+                        <div id="grade-c-card" class="p-3 rounded-xl border border-slate-100 transition-all duration-300">
+                            <div class="text-xs font-bold text-slate-500">Grade C</div>
+                            <div class="text-sm font-extrabold text-amber-800 mt-1">< 1.30 kg</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Local Canning</div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-slate-400 py-6 border-t border-slate-800 mt-12 text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p>Designed for Undergraduate Academic Demonstration in Malaysia (Agro-Product Bio-Sensing)</p>
+            <p class="text-[10px] text-slate-600">
+                Mathematics: \(f(t) = \frac{L}{1 + e^{-k(t-t_0)}}\) &bull; Primary Research Reference: MARDI Pontian Research Station / MPIB Grading Manual.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Simulator Logic -->
+    <script>
+        // Parameters
+        let L = 1600; 
+        let k = 0.40;
+        let t0 = 12.0;
+        let chart = null;
+
+        // Interactive Selected State
+        let selectedTime = 12.0;
+
+        // UI Selectors
+        const sliderL = document.getElementById('param-L');
+        const sliderk = document.getElementById('param-k');
+        const slidert0 = document.getElementById('param-t0');
+
+        const valL = document.getElementById('val-L');
+        const valk = document.getElementById('val-k');
+        const valt0 = document.getElementById('val-t0');
+
+        const statTime = document.getElementById('stat-time');
+        const statWeight = document.getElementById('stat-weight');
+        const statRate = document.getElementById('stat-rate');
+        const laymanExplanation = document.getElementById('layman-explanation');
+
+        // MPIB Card selectors for dynamic highlighters
+        const gradeA = document.getElementById('grade-a-card');
+        const gradeB = document.getElementById('grade-b-card');
+        const gradeC = document.getElementById('grade-c-card');
+
+        // Mathematical Evaluation Functions
+        function evaluateFX(t) {
+            return L / (1 + Math.exp(-k * (t - t0)));
+        }
+
+        function evaluateDFX(t) {
+            const expTerm = Math.exp(-k * (t - t0));
+            return (L * k * expTerm) / Math.pow(1 + expTerm, 2);
+        }
+
+        // Generate data arrays for the chart
+        function generateData() {
+            const labels = [];
+            const weightData = [];
+            const rateData = [];
+
+            // Week range from 0 to 22 (Standard MD2 Post-Flower Induction Period)
+            for (let t = 0; t <= 22; t += 0.5) {
+                labels.push(t);
+                weightData.push(evaluateFX(t));
+                rateData.push(evaluateDFX(t));
+            }
+            return { labels, weightData, rateData };
+        }
+
+        // Update MathJax Dynamic Formulas on Slider Change
+        function updateMathSymbols() {
+            const fxElement = document.getElementById('formula-fx');
+            const dfxElement = document.getElementById('formula-dfx');
+
+            if (window.MathJax) {
+                fxElement.innerHTML = `$$f(t) = \\frac{${L}}{1 + e^{-${k}(t - ${t0})}}$$`;
+                dfxElement.innerHTML = `$$f'(t) = \\frac{${L} \\cdot ${k} \\cdot e^{-${k}(t - ${t0})}}{(1 + e^{-${k}(t - ${t0})})^2}$$`;
+                // Trigger MathJax re-render
+                MathJax.typesetPromise([fxElement, dfxElement]).catch((err) => console.log(err));
+            }
+        }
+
+        // Layman Explanations Generator based on Time & Derivative Values
+        function getLaymanExplanation(t, weight, rate) {
+            const halfL = L / 2;
+            const maxRate = evaluateDFX(t0);
+            
+            let status = "";
+            if (t < t0 - 4) {
+                status = `<strong>Early Cell Division Stage:</strong> Growth is relatively slow (${rate.toFixed(1)} g/week). The inflorescence is newly fertilized. Focus is on canopy health; the plant relies mainly on nitrogen foliar application to grow the structural leaves.`;
+            } else if (t >= t0 - 4 && t < t0 - 1) {
+                status = `<strong>Acceleration Phase:</strong> The growth rate is ramping up quickly (${rate.toFixed(1)} g/week) as the fruit enters its expansion stage. Cell division has halted, and cells are now absorbing water and starches. Highly responsive to potassium fertilization.`;
+            } else if (Math.abs(t - t0) <= 1) {
+                status = `<strong>The Inflection Point (${t0.toFixed(1)} Weeks):</strong> Growth rate peaks at <strong>${rate.toFixed(1)} g/week</strong>. The metabolic activity of the pineapple is at its maximum limit. In Malaysia's commercial plantations, ensuring sufficient water supply here is critical to prevent small fruit sizes.`;
+            } else if (t > t0 + 1 && t < t0 + 5) {
+                status = `<strong>Deceleration Phase:</strong> Growth rate begins to slow down (${rate.toFixed(1)} g/week). The fruit is reaching its full structural volume (${weight.toFixed(0)}g). The derivative begins to trend downwards.`;
+            } else {
+                status = `<strong>Maturation & Sugaring:</strong> The instantaneous rate of change approaches zero (${rate.toFixed(1)} g/week). Physical growth has stopped, and the plant has shifted its metabolic energy entirely to converting starches to sugars. Harvesting must be timed as \(f'(t) \\approx 0\) to ensure maximum sweetness (high Brix).`;
+            }
+            return status;
+        }
+
+        // Visual MPIB Grade Highlighter
+        function highlightGrade(weight) {
+            // Reset classes
+            [gradeA, gradeB, gradeC].forEach(card => {
+                card.classList.remove('bg-emerald-500', 'text-white', 'scale-105', 'shadow-md', 'border-transparent');
+                card.classList.add('border-slate-100');
+            });
+
+            if (weight > 1700) {
+                gradeA.classList.remove('border-slate-100');
+                gradeA.classList.add('bg-emerald-500', 'text-white', 'scale-105', 'shadow-md', 'border-transparent');
+            } else if (weight >= 1300 && weight <= 1700) {
+                gradeB.classList.remove('border-slate-100');
+                gradeB.classList.add('bg-emerald-500', 'text-white', 'scale-105', 'shadow-md', 'border-transparent');
+            } else {
+                gradeC.classList.remove('border-slate-100');
+                gradeC.classList.add('bg-emerald-500', 'text-white', 'scale-105', 'shadow-md', 'border-transparent');
+            }
+        }
+
+        // Update the Live Metrics and Interactive Cards
+        function updateMetrics(t) {
+            const weight = evaluateFX(t);
+            const rate = evaluateDFX(t);
+
+            selectedTime = t;
+            statTime.innerHTML = `${t.toFixed(1)} <span class="text-xs font-normal text-slate-400">Weeks</span>`;
+            statWeight.innerHTML = `${weight.toFixed(1)} <span class="text-xs font-normal text-slate-400 font-bold">g</span>`;
+            statRate.innerHTML = `${rate.toFixed(1)} <span class="text-xs font-normal text-slate-400 font-bold">g/wk</span>`;
+
+            laymanExplanation.innerHTML = getLaymanExplanation(t, weight, rate);
+            highlightGrade(weight);
+        }
+
+        // Rebuild or Update Chart.js Instance
+        function updateChart() {
+            const data = generateData();
+
+            if (chart) {
+                chart.data.labels = data.labels;
+                chart.data.datasets[0].data = data.weightData;
+                chart.data.datasets[1].data = data.rateData;
+                chart.update();
+            } else {
+                const ctx = document.getElementById('growthChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [
+                            {
+                                label: 'Fruit Weight f(t) (g)',
+                                data: data.weightData,
+                                borderColor: '#10b981', // Tailwind Emerald
+                                backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                                fill: true,
+                                yAxisID: 'yWeight',
+                                tension: 0.3,
+                                pointRadius: 2,
+                                borderWidth: 3
+                            },
+                            {
+                                label: "Growth Rate f'(t) (g/week)",
+                                data: data.rateData,
+                                borderColor: '#f59e0b', // Tailwind Amber
+                                backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                                fill: false,
+                                yAxisID: 'yRate',
+                                tension: 0.3,
+                                pointRadius: 2,
+                                borderWidth: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Weeks Post-Flower Induction (t)',
+                                    font: { weight: 'bold', size: 12 },
+                                    color: '#475569'
+                                },
+                                grid: { color: 'rgba(226, 232, 240, 0.6)' }
+                            },
+                            yWeight: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: {
+                                    display: true,
+                                    text: 'Cumulative Weight (grams)',
+                                    font: { weight: 'bold', size: 12 },
+                                    color: '#059669'
+                                },
+                                grid: { color: 'rgba(226, 232, 240, 0.6)' }
+                            },
+                            yRate: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: {
+                                    display: true,
+                                    text: 'Instantaneous Rate (g/week)',
+                                    font: { weight: 'bold', size: 12 },
+                                    color: '#d97706'
+                                },
+                                grid: { drawOnChartArea: false }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                titleFont: { size: 13, weight: 'bold' },
+                                bodyFont: { size: 12 },
+                                padding: 12,
+                                boxWidth: 10,
+                                cornerRadius: 8
+                            }
+                        },
+                        // Click Handler to calculate derivatives dynamically
+                        onClick: (event, elements) => {
+                            if (elements.length > 0) {
+                                const index = elements[0].index;
+                                const weekVal = data.labels[index];
+                                updateMetrics(weekVal);
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize and Bind Event Listeners
+        function init() {
+            // Slider Listeners
+            sliderL.addEventListener('input', (e) => {
+                L = parseFloat(e.target.value);
+                valL.textContent = `${L} g`;
+                updateChart();
+                updateMetrics(selectedTime);
+                updateMathSymbols();
+            });
+
+            sliderk.addEventListener('input', (e) => {
+                k = parseFloat(e.target.value);
+                valk.textContent = k.toFixed(2);
+                updateChart();
+                updateMetrics(selectedTime);
+                updateMathSymbols();
+            });
+
+            slidert0.addEventListener('input', (e) => {
+                t0 = parseFloat(e.target.value);
+                valt0.textContent = `${t0.toFixed(1)} Weeks`;
+                updateChart();
+                updateMetrics(selectedTime);
+                updateMathSymbols();
+            });
+
+            // Populate Init Stats
+            updateChart();
+            updateMetrics(selectedTime);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
